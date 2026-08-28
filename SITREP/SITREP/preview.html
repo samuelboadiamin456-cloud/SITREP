@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>XN Academy — Interactive UI Preview</title>
+  <link rel="stylesheet" href="public/style2.css">
+  <link rel="icon" href="./public/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#080a0d;--panel:#11161ce6;--panel2:#161d25;--line:#29333d;--text:#f3f5f7;--muted:#91a0ab;--red:#ff493b;--gold:#ffc34d;--cyan:#65dcff;--green:#83f59a}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(circle at 85% -10%,#432619 0,transparent 35%),linear-gradient(135deg,#080a0d,#0e151c);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;min-height:100vh;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);position:relative}
+    body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background-image:url('./public/logo.png');background-repeat:no-repeat;background-position:center center;background-size:cover;filter:blur(50px) brightness(0.3) contrast(1.2);opacity:0.32;pointer-events:none;z-index:-1;transform:scale(1.15)}
+    a{color:inherit;text-decoration:none}
+    h1,h2,h3,.brand b{font-family:'Outfit','Plus Jakarta Sans',sans-serif;font-weight:700}
+    .xn,.rank-badge,.identity-row,.position,.feature-number,.eyebrow,.id-chip b,.id-chip span{font-family:'JetBrains Mono',monospace}
+    .preview-banner{background:#ffc34d15;border-bottom:1px solid #ffc34d44;color:var(--gold);padding:8px 16px;text-align:center;font-size:12px;font-family:'JetBrains Mono',monospace;letter-spacing:1px;display:flex;align-items:center;justify-content:center;gap:15px;flex-wrap:wrap}
+    .preview-switcher{display:flex;gap:6px;flex-wrap:wrap}
+    .preview-btn{background:#0a0e12;border:1px solid var(--line);color:var(--muted);padding:6px 12px;border-radius:4px;font:12px 'Outfit',sans-serif;font-weight:600;cursor:pointer;transition:.2s}
+    .preview-btn:hover,.preview-btn.active{background:var(--red);color:white;border-color:var(--red)}
+    .topbar{height:78px;padding:0 max(20px,calc((100% - 1180px)/2));border-bottom:1px solid var(--line);background:#090c10e8;backdrop-filter:blur(15px);display:flex;align-items:center;gap:35px;position:sticky;top:0;z-index:10}
+    .brand{display:flex;gap:11px;align-items:center;margin-right:auto}
+    .brand-logo{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(101,220,255,0.4));border-radius:4px}
+    .brand b{display:block;letter-spacing:1.5px;font-size:15px}
+    .brand small{display:block;color:var(--muted);font:9px 'JetBrains Mono',monospace;letter-spacing:1.5px;margin-top:3px}
+    .topbar nav{display:flex;gap:20px}
+    .topbar nav a{color:var(--muted);font-size:14px;font-weight:500;padding:8px 0;transition:color .2s;cursor:pointer}
+    .topbar nav a:hover,.topbar nav a.active{color:var(--gold)}
+    .page{max-width:1180px;margin:auto;padding:40px 20px 80px}
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center;padding:32px 0 75px}
+    .eyebrow{color:var(--green);font-size:11px;letter-spacing:2px;margin:0 0 13px}
+    .hero h1,.narrow h1,.section>h1,.public-profile h1{font-size:clamp(36px,6vw,72px);line-height:.96;letter-spacing:-3px;margin:0 0 22px}
+    .hero h1 em,.narrow h1 em,.section>h1 em,.public-profile h1 em{font-style:normal;color:var(--red)}
+    .lead{font-size:18px;line-height:1.6;color:var(--muted);max-width:570px;font-weight:400}
+    .actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:26px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--red);border:1px solid var(--red);border-radius:4px;color:white;padding:12px 18px;min-height:44px;font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;letter-spacing:.5px;cursor:pointer;transition:transform .15s,filter .15s}
+    .btn:active{transform:scale(.98)}
+    .btn:hover{filter:brightness(1.12)}
+    .btn.ghost{background:transparent;border-color:var(--line);color:var(--text)}
+    .btn.wide{width:100%;margin-top:10px}
+    .small-btn{padding:9px 12px;min-height:36px;font-size:12px}
+    .hero-card{min-height:300px;padding:30px;background:linear-gradient(145deg,#222c33,#10151c);border:1px solid #3d4a50;box-shadow:20px 25px 0 #0d1116;position:relative;overflow:hidden}
+    .hero-card strong{display:block;font-family:'Outfit',sans-serif;font-weight:900;font-size:clamp(45px,9vw,90px);color:var(--cyan);letter-spacing:4px;margin:30px 0 5px}
+    .identity-row{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:11px}
+    .identity-row b{color:var(--gold);font-size:20px;margin-right:20px}
+    .section{margin-top:20px}
+    .section-heading{display:flex;justify-content:space-between;gap:15px;align-items:end;margin-bottom:18px}
+    .section h2,.panel h2{font-size:25px;margin:0}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+    .player-card,.panel,.form-card,.feature-grid>div{background:var(--panel);border:1px solid var(--line);padding:22px;border-radius:6px;backdrop-filter:blur(10px)}
+    .player-card{transition:transform .2s,border-color .2s;cursor:pointer}
+    .player-card:hover{border-color:var(--gold);transform:translateY(-3px)}
+    .card-top,.profile-meta{display:flex;justify-content:space-between;align-items:center}
+    .xn{color:var(--cyan);font-size:12px}
+    .rank-badge{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:28px;background:#ffc34d18;border:1px solid #ffc34d66;color:var(--gold);font-weight:700;font-size:13px}
+    .large-rank{width:55px;height:55px;font-size:22px}
+    .player-card h3{font-size:20px;margin:20px 0 3px}
+    .muted{color:var(--muted)}
+    .small{font-size:12px}
+    .xp{height:7px;background:#28323a;border-radius:8px;overflow:hidden;margin-top:18px}
+    .xp span{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold))}
+    .feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:60px;border:1px solid var(--line)}
+    .feature-grid>div{border:0;border-radius:0;min-height:160px}
+    .feature-number{color:var(--red);font-size:12px}
+    .feature-grid h3{margin:20px 0 8px}
+    .form-card{max-width:600px;margin:auto}
+    .form-card label{display:block;color:var(--muted);font-size:12px;margin:14px 0;font-weight:500}
+    .form-card input,.form-card textarea,.toolbar input,.toolbar select{width:100%;background:#0a0e12;border:1px solid var(--line);color:var(--text);padding:12px;min-height:44px;border-radius:4px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px}
+    .form-row{display:flex;gap:12px}
+    .form-row label{flex:1}
+    .id-chip{border:1px solid var(--cyan);padding:12px 18px;text-align:right}
+    .id-chip span{display:block;color:var(--muted);font-size:10px}
+    .id-chip b{color:var(--cyan);font-size:20px}
+    .dashboard-head{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:35px}
+    .dashboard-head h1{font-size:40px;margin:0 0 8px}
+    .dashboard-grid,.profile-columns{display:grid;grid-template-columns:.7fr 1.3fr;gap:16px;margin-bottom:16px}
+    .profile-panel{background:linear-gradient(145deg,#1b2025,#11161c)}
+    .avatar{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--red);font-size:26px;font-weight:900;margin-bottom:25px;font-family:'Outfit',sans-serif}
+    .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .stat-grid>div{background:#0b1015;padding:14px 12px;border-radius:4px}
+    .stat-grid strong{display:block;font-size:23px;color:var(--green);font-family:'Outfit',sans-serif}
+    .stat-grid span{color:var(--muted);font-size:11px}
+    .rank-progress{margin-top:28px}
+    .rank-progress .section-heading{font-size:12px}
+    .xp.large{height:10px}
+    .pill,.status{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:5px 9px;color:var(--muted);font-size:11px}
+    .status{border-color:#3b4850;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
+    .status.pending{color:var(--gold)}
+    .status.approved{color:var(--green)}
+    .submission{display:grid;grid-template-columns:1.3fr .7fr 1fr;gap:10px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+    .toolbar{display:grid;grid-template-columns:1fr 180px 140px;gap:10px;margin:25px 0}
+    .leaderboard{border:1px solid var(--line);overflow-x:auto;border-radius:6px}
+    .leader-row{display:grid;grid-template-columns:55px 2fr 1fr 70px 110px 100px;gap:10px;align-items:center;padding:16px;border-bottom:1px solid var(--line);min-width:600px}
+    .leader-row:hover{background:#ffffff06}
+    .position{font-size:20px;color:var(--gold)}
+    .public-profile{max-width:1000px;margin:auto}
+    .profile-banner{padding:36px;background:linear-gradient(120deg,#201b1a,#11161c);border:1px solid var(--line);border-radius:6px}
+    .public-id{display:flex;align-items:center;gap:16px}
+    .public-id h1{font-size:45px;margin:0}
+    .public-id .avatar{margin:0}
+    .public-id .large-rank{margin-left:auto}
+    .admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+    .admin-stats .panel strong{display:block;color:var(--green);font-size:30px;font-family:'Outfit',sans-serif}
+    .admin-stats .panel span{color:var(--muted);font-size:11px}
+    .narrow{max-width:680px;margin:35px auto}
+    @media(max-width:760px){
+      .hero,.dashboard-grid,.profile-columns,.cards,.feature-grid{grid-template-columns:1fr}
+      .toolbar{grid-template-columns:1fr}
+      .leader-row{min-width:0;grid-template-columns:35px 1fr 65px 75px}
+      .leader-row>span:nth-child(3),.leader-row>span:nth-child(6){display:none}
+      .form-row{flex-direction:column;gap:0}
+      .admin-stats{grid-template-columns:repeat(2,1fr)}
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">
+    <span>XN ACADEMY STANDALONE INTERACTIVE PREVIEW</span>
+    <div class="preview-switcher" id="switcher">
+      <button class="preview-btn active" onclick="showView('home')">Home View</button>
+      <button class="preview-btn" onclick="showView('leaderboard')">Leaderboard</button>
+      <button class="preview-btn" onclick="showView('dashboard')">Player Dashboard</button>
+      <button class="preview-btn" onclick="showView('profile')">Public Profile</button>
+      <button class="preview-btn" onclick="showView('submit')">Submit SITREP</button>
+      <button class="preview-btn" onclick="showView('admin')">Admin Portal</button>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="javascript:void(0)" onclick="showView('home')">
+      <img class="brand-logo" src="./public/logo.png" alt="XN Logo">
+      <span><b>XN ACADEMY</b><small>OFFICIAL PLAYER NETWORK</small></span>
+    </a>
+    <nav>
+      <a id="nav-home" onclick="showView('home')" class="active">Home</a>
+      <a id="nav-leaderboard" onclick="showView('leaderboard')">Leaderboard</a>
+      <a id="nav-dashboard" onclick="showView('dashboard')">Dashboard</a>
+      <a id="nav-admin" onclick="showView('admin')">Admin Portal</a>
+    </nav>
+  </header>
+
+  <main class="page" id="view-container"></main>
+
+  <script>
+    const views = {
+      home: `
+        <section class="hero">
+          <div>
+            <p class="eyebrow">COMPETE · PROGRESS · BELONG</p>
+            <h1>Your official<br><em>XN identity.</em></h1>
+            <p class="lead">Create your permanent XN-ID, submit verified performances, and build a public record of your competitive legacy.</p>
+            <div class="actions">
+              <button class="btn" onclick="showView('dashboard')">View Dashboard →</button>
+              <button class="btn ghost" onclick="showView('leaderboard')">Leaderboard</button>
+            </div>
+          </div>
+          <div class="hero-card">
+            <span class="eyebrow">PLAYER IDENTITY SYSTEM</span>
+            <strong>XN-027</strong>
+            <p>Permanent. Verifiable. Yours.</p>
+            <div class="identity-row">
+              <span>RANK</span><b>A</b>
+              <span>XP</span><b>742</b>
+            </div>
+          </div>
+        </section>
+        <section class="section">
+          <div class="section-heading">
+            <div><p class="eyebrow">TOP RANKINGS</p><h2>Featured players</h2></div>
+            <a class="text-link" onclick="showView('leaderboard')" style="cursor:pointer">Full leaderboard →</a>
+          </div>
+          <div class="cards">
+            <div class="player-card" onclick="showView('profile')">
+              <div class="card-top"><span class="xn">XN-001</span><span class="rank-badge">S</span></div>
+              <h3>Alpha Player</h3>
+              <p class="muted">ALPHA · Rusher</p>
+              <div class="xp"><span style="width:95%"></span></div>
+              <p class="muted small">1,240 XP · Peak rank</p>
+            </div>
+            <div class="player-card" onclick="showView('profile')">
+              <div class="card-top"><span class="xn">XN-002</span><span class="rank-badge">A</span></div>
+              <h3>Bravo Sniper</h3>
+              <p class="muted">BRAVO · Sniper</p>
+              <div class="xp"><span style="width:78%"></span></div>
+              <p class="muted small">780 XP · 120 to S Rank</p>
+            </div>
+            <div class="player-card" onclick="showView('profile')">
+              <div class="card-top"><span class="xn">XN-027</span><span class="rank-badge">A</span></div>
+              <h3>Phantom IGL</h3>
+              <p class="muted">PHANTOM · IGL</p>
+              <div class="xp"><span style="width:74%"></span></div>
+              <p class="muted small">742 XP · 158 to S Rank</p>
+            </div>
+          </div>
+        </section>
+        <section class="feature-grid">
+          <div><span class="feature-number">01</span><h3>Claim your identity</h3><p class="muted">Every account gets a unique, server-assigned XN-ID that never changes.</p></div>
+          <div><span class="feature-number">02</span><h3>Prove your performance</h3><p class="muted">Upload evidence, confirm your stats, and send it to the review queue.</p></div>
+          <div><span class="feature-number">03</span><h3>Climb the ranks</h3><p class="muted">Approved submissions update your XP, rank, history, and leaderboard position.</p></div>
+        </section>
+      `,
+
+      leaderboard: `
+        <section class="section">
+          <p class="eyebrow">OFFICIAL RANKINGS</p>
+          <h1>The <em>leaderboard.</em></h1>
+          <div class="toolbar">
+            <input placeholder="Search IGN, display name, or XN-ID">
+            <select><option>All roles</option><option>Rusher</option><option>Sniper</option><option>IGL</option></select>
+            <select><option>All ranks</option><option>S</option><option>A</option><option>B</option></select>
+          </div>
+          <div class="leaderboard">
+            <a class="leader-row" onclick="showView('profile')">
+              <span class="position">#1</span>
+              <span class="leader-name"><b>Alpha Player</b><small class="xn">XN-001 · ALPHA</small></span>
+              <span class="muted">Rusher</span>
+              <span class="rank-badge">S</span>
+              <b>1,240 <small>XP</small></b>
+              <span class="muted">3.45 K/D</span>
+            </a>
+            <a class="leader-row" onclick="showView('profile')">
+              <span class="position">#2</span>
+              <span class="leader-name"><b>Bravo Sniper</b><small class="xn">XN-002 · BRAVO</small></span>
+              <span class="muted">Sniper</span>
+              <span class="rank-badge">A</span>
+              <b>780 <small>XP</small></b>
+              <span class="muted">2.85 K/D</span>
+            </a>
+            <a class="leader-row" onclick="showView('profile')">
+              <span class="position">#3</span>
+              <span class="leader-name"><b>Phantom IGL</b><small class="xn">XN-027 · PHANTOM</small></span>
+              <span class="muted">IGL</span>
+              <span class="rank-badge">A</span>
+              <b>742 <small>XP</small></b>
+              <span class="muted">2.60 K/D</span>
+            </a>
+          </div>
+        </section>
+      `,
+
+      dashboard: `
+        <section class="dashboard-head">
+          <div>
+            <p class="eyebrow">PLAYER DASHBOARD</p>
+            <h1>Welcome, Alpha Player.</h1>
+            <p class="muted">Manage your profile, submit evidence, and track your climb.</p>
+          </div>
+          <div class="id-chip"><span>YOUR XN-ID</span><b>XN-001</b></div>
+        </section>
+        <section class="dashboard-grid">
+          <div class="panel profile-panel">
+            <div class="avatar">A</div>
+            <p class="eyebrow">PROFILE SUMMARY</p>
+            <h2>Alpha Player</h2>
+            <p class="muted">IGN: ALPHA</p>
+            <div class="profile-meta"><span class="rank-badge">S RANK</span><span class="pill">Academy Member</span></div>
+            <div class="actions" style="margin-top:20px">
+              <button class="btn small-btn" onclick="showView('submit')">Submit SITREP</button>
+              <button class="btn ghost small-btn" onclick="showView('profile')">Public profile</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="section-heading"><h2>Performance</h2><span class="xn">1,240 XP</span></div>
+            <div class="stat-grid">
+              <div><strong>142</strong><span>Kills</span></div>
+              <div><strong>38</strong><span>Wins</span></div>
+              <div><strong>50</strong><span>Matches</span></div>
+              <div><strong>3.45</strong><span>K/D</span></div>
+              <div><strong>76.0%</strong><span>Win rate</span></div>
+              <div><strong>1,240</strong><span>XP</span></div>
+            </div>
+            <div class="rank-progress">
+              <div class="section-heading"><span>Progress to S-MAX</span><b>95%</b></div>
+              <div class="xp large"><span style="width:95%"></span></div>
+              <p class="muted small">Peak rank: S</p>
+            </div>
+          </div>
+        </section>
+      `,
+
+      profile: `
+        <section class="public-profile">
+          <div class="profile-banner">
+            <span class="eyebrow">VERIFIED XN ACADEMY PLAYER</span>
+            <div class="public-id">
+              <div class="avatar">A</div>
+              <div><h1>Alpha Player</h1><p class="muted">ALPHA · <span class="xn">XN-001</span></p></div>
+              <span class="rank-badge large-rank">S</span>
+            </div>
+          </div>
+          <div class="profile-columns" style="margin-top:16px">
+            <div class="panel">
+              <p class="eyebrow">PERFORMANCE RECORD</p>
+              <h2>Official statistics</h2>
+              <div class="stat-grid">
+                <div><strong>142</strong><span>Kills</span></div>
+                <div><strong>38</strong><span>Wins</span></div>
+                <div><strong>50</strong><span>Matches</span></div>
+                <div><strong>3.45</strong><span>K/D</span></div>
+                <div><strong>76.0%</strong><span>Win rate</span></div>
+                <div><strong>1,240</strong><span>XP</span></div>
+              </div>
+            </div>
+            <div class="panel">
+              <p class="eyebrow">ABOUT THE PLAYER</p>
+              <p>Top Rusher for XN Academy. Dedicated competitive player climbing to S-Rank.</p>
+              <span class="pill">Academy Member</span>
+            </div>
+          </div>
+        </section>
+      `,
+
+      submit: `
+        <section class="narrow">
+          <p class="eyebrow">VERIFIED PERFORMANCE</p>
+          <h1>Submit your <em>performance.</em></h1>
+          <form class="form-card" onsubmit="event.preventDefault(); alert('SITREP Submitted to Queue!'); showView('dashboard');">
+            <div class="notice" style="margin-bottom:15px"><b>Submitting as Alpha Player</b><br><span class="xn">XN-001</span> · Derived from authenticated session</div>
+            <label>Screenshot evidence<input type="file" accept="image/*"></label>
+            <div class="form-row">
+              <label>Kills<input type="number" value="12"></label>
+              <label>Wins<input type="number" value="3"></label>
+              <label>Matches<input type="number" value="5"></label>
+            </div>
+            <div class="form-row">
+              <label>K/D<input type="number" step=".01" value="2.40"></label>
+              <label>Win rate %<input type="number" value="60"></label>
+            </div>
+            <button class="btn wide" type="submit">Send for review →</button>
+          </form>
+        </section>
+      `,
+
+      admin: `
+        <section class="dashboard-head">
+          <div><p class="eyebrow">ADMINISTRATION</p><h1>System <em>dashboard.</em></h1></div>
+        </section>
+        <div class="admin-stats">
+          <div class="panel"><strong>27</strong><span>Total Players</span></div>
+          <div class="panel"><strong>24</strong><span>Active Players</span></div>
+          <div class="panel"><strong>3</strong><span>Pending Submissions</span></div>
+          <div class="panel"><strong>1</strong><span>Flagged Submissions</span></div>
+        </div>
+        <section class="panel" style="margin-top:15px">
+          <div class="section-heading"><h2>Review queue</h2></div>
+          <div class="submission">
+            <div><b>SUB-9201</b> <span class="xn">XN-002</span><br><small class="muted">Bravo Sniper · Kills: 15, Wins: 2</small></div>
+            <span class="status pending">PENDING</span>
+            <div><button class="btn small-btn" onclick="alert('Submission Approved!')">Approve</button></div>
+          </div>
+        </section>
+      `
+    };
+
+    function showView(name) {
+      document.getElementById('view-container').innerHTML = views[name] || views.home;
+      document.querySelectorAll('#switcher button').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('onclick').includes(`'${name}'`));
+      });
+      document.querySelectorAll('header nav a').forEach(a => {
+        a.classList.toggle('active', a.id === `nav-${name}`);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    showView('home');
+  </script>
+</body>
+</html>

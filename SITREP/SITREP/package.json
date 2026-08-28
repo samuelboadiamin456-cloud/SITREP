@@ -1,0 +1,21 @@
+{
+  "name": "xn-backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js",
+    "bootstrap-admin": "node scripts/bootstrap-admin.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "helmet": "^7.0.0",
+    "express-rate-limit": "^7.0.0"
+  }
+}
